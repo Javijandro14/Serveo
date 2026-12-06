@@ -17,7 +17,7 @@ public class DaoUser{
     public Boolean createUser(User user) {
         try {
             con.open();
-            res = con.executeSql("INSERT INTO TBL_USERS VALUES((SELECT MAX(IDAREA)+1 FROM [TBL_TIME_SHEETS]),"+user.getIdRole()+","+user.getName()+","+user.getEmail()+","+user.getPhone()+","+user.getPassword()+",CONVERT(DATE,GETDATE()),CONVERT(DATE,GETDATE()))");
+            res = con.executeSql("INSERT INTO public.\"TBL_USERS\" VALUES((SELECT MAX(\"USER_ID\")+1 FROM public.\"TBL_USERS\"),"+user.getIdRole()+",'"+user.getName()+"','"+user.getEmail()+"','"+user.getPhone()+"','"+user.getPassword()+"',(CURRENT_DATE),(CURRENT_DATE))");
             con.close();
         } catch (ClassNotFoundException ex) {
             Logger.getLogger(DaoUser.class.getName()).log(Level.SEVERE, null, ex);
@@ -42,23 +42,23 @@ public class DaoUser{
     }
 
     
-    public List<User> lstUser() {
-        List<User> listUser = new ArrayList<>();
+    public List<User> listUser() {
+        List<User> lstUser = new ArrayList<>();
         try {
             con.open();
-            rs = con.executeQuery("SELECT S.IDSTATUS, S.NAME, S.TYPE, S.MODDATE, S.CREATEDATE FROM STATUS S");
+            rs = con.executeQuery("SELECT U.\"USER_ID\", R.\"ROLE_ID\", R.\"NAME\" as \"ROLE\", U.\"USERNAME\", U.\"EMAIL\", U.\"PHONE\", U.\"PASSWORD_HASH\", U.\"CREATE_DATE\", U.\"MOD_DATE\" FROM public.\"TBL_USERS\" as U, public.\"TBL_ROLES\" as R");
             while (rs.next()) {
                 user = new User();
-                user.setIdUser(rs.getInt(""));
-                user.setIdRole(rs.getInt(""));
-                user.setName(rs.getString(""));
-                user.setRole(rs.getString(""));
-                user.setEmail(rs.getString(""));
-                user.setPhone(rs.getString(""));
-                user.setPassword(rs.getString(""));
-                user.setCreateDate(rs.getString(""));
-                user.setModDate(rs.getString(""));
-                listUser.add(user);
+                user.setIdUser(rs.getInt("USER_ID"));
+                user.setIdRole(rs.getInt("ROLE_ID"));
+                user.setName(rs.getString("USERNAME"));
+                user.setRole(rs.getString("ROLE"));
+                user.setEmail(rs.getString("EMAIL"));
+                user.setPhone(rs.getString("PHONE"));
+                user.setPassword(rs.getString("PASSWORD_HASH"));
+                user.setCreateDate(rs.getString("CREATE_DATE"));
+                user.setModDate(rs.getString("MOD_DATE"));
+                lstUser.add(user);
             }
             con.close();
         } catch (ClassNotFoundException ex) {
@@ -66,14 +66,15 @@ public class DaoUser{
         } catch (Exception ex) {
             Logger.getLogger(DaoUser.class.getName()).log(Level.SEVERE, null, ex);
         }
-        return listUser;
+        return lstUser;
     }
 
     
     public Boolean updateUser(User user) {
         try {
             con.open();
-            res = con.executeSql("UPDATE TBL_USERS SET USERNAME="+user.getName()+",EMAIL="+user.getEmail()+",PHONE="+user.getPhone()+",PASSWORD_HASH="+user.getPassword()+", MOD_DATE=CONVERT(DATE,GETDATE()) WHERE USER_ID="+user.getIdUser()+" AND ROLE_ID="+user.getIdRole());
+            System.out.println("UPDATE public.\"TBL_USERS\" SET \"USERNAME\"='"+user.getName()+"',\"EMAIL\"='"+user.getEmail()+"',\"ROLE_ID\"="+user.getIdRole()+",\"PHONE\"='"+user.getPhone()+"',\"PASSWORD_HASH\"='"+user.getPassword()+"', \"MOD_DATE\"=(CURRENT_DATE) WHERE \"USER_ID\"="+user.getIdUser());
+            res = con.executeSql("UPDATE public.\"TBL_USERS\" SET \"USERNAME\"='"+user.getName()+"',\"EMAIL\"='"+user.getEmail()+"',\"ROLE_ID\"="+user.getIdRole()+",\"PHONE\"='"+user.getPhone()+"',\"PASSWORD_HASH\"='"+user.getPassword()+"', \"MOD_DATE\"=(CURRENT_DATE) WHERE \"USER_ID\"="+user.getIdUser());
             con.close();
         } catch (ClassNotFoundException ex) {
             Logger.getLogger(DaoUser.class.getName()).log(Level.SEVERE, null, ex);
@@ -87,7 +88,7 @@ public class DaoUser{
     public Boolean deleteUser(User user) {
         try {
             con.open();
-            res = con.executeSql("DELETE FROM TBL_USERS WHERE USER_ID="+user.getIdUser()+",ROLE_ID="+user.getIdRole());
+            res = con.executeSql("DELETE FROM public.\"TBL_USERS\" WHERE \"USER_ID\"="+user.getIdUser());
             con.close();
         } catch (ClassNotFoundException ex) {
             Logger.getLogger(DaoUser.class.getName()).log(Level.SEVERE, null, ex);

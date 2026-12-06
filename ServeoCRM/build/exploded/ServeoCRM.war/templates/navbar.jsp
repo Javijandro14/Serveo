@@ -63,6 +63,35 @@
                     <a><label for="Supplies">Supplies</label></a>
                 </div>
                 <!-- IT Support -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <form style="display: none" action="${pageContext.request.contextPath}/ITSupport" method="post">
+                        <input type="hidden" name="action" value="lst"/>
+                        <input type="hidden" name="item" value="user"/>
+                        <button type="submit" id="Users"></button>
+                    </form>
+                    <a><label for="Users">Users</label></a>
+                    
+                    <form style="display: none" action="${pageContext.request.contextPath}/ITSupport" method="post">
+                        <input type="hidden" name="action" value="lst"/>
+                        <input type="hidden" name="item" value="role"/>
+                        <button type="submit" id="Roles"></button>
+                    </form>
+                    <a><label for="Roles">Roles</label></a>
+                    
+                    <form style="display: none" action="${pageContext.request.contextPath}/ITSupport" method="post">
+                        <input type="hidden" name="action" value="lst"/>
+                        <input type="hidden" name="item" value="permission"/>
+                        <button type="submit" id="Permissions"></button>
+                    </form>
+                    <a><label for="Permissions">Permissions</label></a>
+                    
+                    <form style="display: none" action="${pageContext.request.contextPath}/ITSupport" method="post">
+                        <input type="hidden" name="action" value="lst"/>
+                        <input type="hidden" name="item" value="supplies"/>
+                        <button type="submit" id="Supplies"></button>
+                    </form>
+                    <a><label for="Supplies">Permissions Manager</label></a>
+                </div>
                 <!-- Login -->
                 
             </div>

@@ -1,84 +1,81 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package controllers;
 
+import Models.User;
+import dao.DaoUser;
+import jakarta.servlet.RequestDispatcher;
 import java.io.IOException;
-import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- *
- * @author javie
- */
 @WebServlet(name = "Customer", urlPatterns = {"/Customer"})
 public class Customer extends HttpServlet {
 
-    /**
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
-     * methods.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet Customer</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet Customer at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
+        //response.setContentType("text/html;charset=UTF-8");
+        //RequestDispatcher vista = request.getRequestDispatcher("../ServeoCRM");
+        //vista.forward(request, response);  
     }
 
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /**
-     * Handles the HTTP <code>GET</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
+        //We Could put conditions if the user had already logged in parameter
+        RequestDispatcher vista = request.getRequestDispatcher("/");
+        vista.forward(request, response);
+        //processRequest(request, response);
     }
 
-    /**
-     * Handles the HTTP <code>POST</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
+        String action = request.getParameter("action"),item="access";
+        //item = request.getParameter("item");
+        String path = request.getParameter("path"), controller = "Login";
+        //processRequest(request, response);
+        DaoUser daoUser = new DaoUser();
+        User user = new User();
+        if (item.equals("login")) {
+            path = "Home/Login/Login.jsp";
+            controller = "Login";
+        }
+        switch (item) {
+            case "access" -> {
+                user.setName(request.getParameter("username"));
+                user.setPassword(request.getParameter("password"));
+                daoUser.login(user);
+                user.setRole("ITSupport");
+                if (user.getRole().equals("Admin")) {
+                    path = "Home/Admin/AdminHome.jsp";
+                    controller = "Admin";
+                }
+                if (user.getRole().equals("Customer")) {
+                    path = "Home/Customer/CustomerHome.jsp";
+                    controller = "Customer";
+                }
+                if (user.getRole().equals("Employee")) {
+                    path = "Home/Employee/EmployeeHome.jsp";
+                    controller = "Employee";
+                }
+                if (user.getRole().equals("ITSupport")) {
+                    path = "Home/ITSupport/ITHome.jsp";
+                    controller = "ITSupport";
+                }
+            }
+        }
+        request.setAttribute("path", path);
+        request.setAttribute("item", item);
+        request.setAttribute("controller", controller);
+        //Get the RBAC in the controller
+        request.setAttribute("user", user);
+        //request.setAttribute("role", path);
+        RequestDispatcher vista = request.getRequestDispatcher(path);
+        vista.forward(request, response);
     }
 
-    /**
-     * Returns a short description of the servlet.
-     *
-     * @return a String containing servlet description
-     */
     @Override
     public String getServletInfo() {
         return "Short description";

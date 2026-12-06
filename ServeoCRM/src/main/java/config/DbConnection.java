@@ -16,10 +16,10 @@ public class DbConnection {
     
     
     //Ubuntu Server PostgreSQL Server from AWS
-    String Database = "serveoCRM",UrlCon = "jdbc:postgresql://52.90.219.152:5432/"+Database,User = "serveoadmin",Pass = "12345", driver = "org.postgresql.Driver";
+    //String Database = "serveoCRM",UrlCon = "jdbc:postgresql://52.90.219.152:5432/"+Database,User = "serveoadmin",Pass = "12345", driver = "org.postgresql.Driver";
     
     //Local Computer PostgreSQL Server
-    //String Database = "serveoCRM", UrlCon = "jdbc:postgresql://localhost:5432/" + Database,User = "serveoAdmin",Pass = "12345",driver = "org.postgresql.Driver";
+    String Database = "serveoCRM", UrlCon = "jdbc:postgresql://localhost:5432/" + Database,User = "serveoAdmin",Pass = "12345",driver = "org.postgresql.Driver";
     
     
     public Connection open() throws ClassNotFoundException {
@@ -28,7 +28,7 @@ public class DbConnection {
             con = DriverManager.getConnection(UrlCon, User, Pass);
         } catch (SQLException e) {
             Logger.getLogger(Connection.class.getName()).log(Level.SEVERE, null, e);
-            System.out.println("Excepcion: " + e.getMessage());
+            System.out.println("Connection Interrupted: " + e.getMessage());
         }
         return con;
     }
@@ -66,7 +66,7 @@ public class DbConnection {
                 ps = con.prepareStatement(strSQL);
                 rs = ps.executeQuery();
             } catch (SQLException e) {
-                System.out.println("Error al ejecutar el query en la clase: Conexion \n Mensaje de Error:" + e.toString());
+                System.out.println("Query Interrupted: " + e.toString());
                 Logger.getLogger(DbConnection.class.getName()).log(Level.SEVERE, null, e);
             }
         }

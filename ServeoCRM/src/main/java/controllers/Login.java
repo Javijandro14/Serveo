@@ -32,45 +32,43 @@ public class Login extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String action = request.getParameter("action"), item = request.getParameter("item");
-        String path = "/", controller = "Login";
+        String action = request.getParameter("action"),item=request.getParameter("item");
+        //item = request.getParameter("item");
+        String path = request.getParameter("path"), controller = "Login";
         //processRequest(request, response);
         DaoUser daoUser = new DaoUser();
         User user = new User();
-
+        if (item.equals("login")) {
+            path = "Home/ITSupport/Users.jsp";
+            //path = "Home/Login/Login.jsp";
+            //controller = "Login";
+            controller = "ITSupport";
+        }
         switch (item) {
-            case "customer" -> {
-                if (action.equals("login")) {
-                    user.setName(request.getParameter("username"));
-                    user.setPassword(request.getParameter("password"));
-                    if (daoUser.login(user)) {
-                        path = "Home/CustomerHome.jsp";
-                        controller = "Customer";
-                    } else {
-                        path = "Home/Login.jsp";
-                    }
+            case "access" -> {
+                user.setName(request.getParameter("username"));
+                user.setPassword(request.getParameter("password"));
+                daoUser.login(user);
+                user.setRole("Employee");
+                if (user.getRole().equals("Admin")) {
+                    path = "Home/Admin/AdminHome.jsp";
+                    controller = "Admin";
                 }
-                if (action.equals("reset")) {
+                if (user.getRole().equals("Customer")) {
+                    path = "Home/Customer/CustomerHome.jsp";
+                    controller = "Customer";
                 }
-
+                if (user.getRole().equals("Employee")) {
+                    path = "Home/Employee/EmployeeHome.jsp";
+                    controller = "Employee";
+                }
+                if (user.getRole().equals("ITSupport")) {
+                    path = "Home/ITSupport/ITHome.jsp";
+                    controller = "ITSupport";
+                }
             }
-            // Employee Login Code
-
-            case "employee" -> {
-                if (action.equals("login")) {
-                    user.setName(request.getParameter("username"));
-                    user.setPassword(request.getParameter("password"));
-                    if (daoUser.login(user)) {
-                        path = "Home/EmployeeHome.jsp";
-                        // We can add something to change Controller
-                        controller = "Employee";
-                    } else {
-                        path = "Home/Login.jsp";
-                    }
-                }
-                if (action.equals("reset")) {
-
-                }
+            case "reset" -> {
+                break;
             }
         }
         request.setAttribute("path", path);

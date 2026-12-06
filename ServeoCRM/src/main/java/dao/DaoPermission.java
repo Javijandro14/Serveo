@@ -43,15 +43,20 @@ Boolean res = false;
         return permission;
     }
 
-    public List<Permission> lstPermission() {
-        List<Permission> listPermission = new ArrayList<>();
+    public List<Permission> listPermission() {
+        List<Permission> lstPermission = new ArrayList<>();
         try {
             con.open(); 
-            rs = con.executeQuery("SELECT S.IDSTATUS, S.NAME, S.TYPE, S.MODDATE, S.CREATEDATE FROM STATUS S");
+            rs = con.executeQuery("SELECT \"PERMISSION_ID\", \"PERMISSION_NAME\", \"DIRECTORY\", \"ACTION\", \"CREATE_DATE\", \"MOD_DATE\" FROM public.\"TBL_PERMISSIONS\"");
             while (rs.next()) {
                 permission = new Permission();
-                
-                listPermission.add(permission);
+                permission.setIdPermission(rs.getInt("PERMISSION_ID"));
+                permission.setName(rs.getString("PERMISSION_NAME"));
+                permission.setDirectory(rs.getString("DIRECTORY"));
+                permission.setAction(rs.getString("ACTION"));
+                permission.setCreateDate(rs.getString("CREATE_DATE"));
+                permission.setModDate(rs.getString("MOD_DATE"));
+                lstPermission.add(permission);
             }
             rs.close();
             con.close();
@@ -60,7 +65,7 @@ Boolean res = false;
         } catch (Exception ex) {
             Logger.getLogger(DaoPermission.class.getName()).log(Level.SEVERE, null, ex);
         }
-        return listPermission;
+        return lstPermission;
     }
 
     public Boolean updatePermission(Permission permission) {

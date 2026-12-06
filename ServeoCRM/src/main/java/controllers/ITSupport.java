@@ -1,84 +1,155 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package controllers;
 
+import Models.Permission;
+import Models.Role;
+import Models.User;
+import dao.DaoPermission;
+import dao.DaoRole;
+import dao.DaoUser;
+import jakarta.servlet.RequestDispatcher;
 import java.io.IOException;
-import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- *
- * @author javie
- */
 @WebServlet(name = "ITSupport", urlPatterns = {"/ITSupport"})
 public class ITSupport extends HttpServlet {
 
-    /**
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
-     * methods.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet ITSupport</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet ITSupport at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
+        //response.setContentType("text/html;charset=UTF-8");
+        //RequestDispatcher vista = request.getRequestDispatcher("../ServeoCRM");
+        //vista.forward(request, response);   
     }
 
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /**
-     * Handles the HTTP <code>GET</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
+        //We Could put conditions if the user had already logged in parameter
+        RequestDispatcher vista = request.getRequestDispatcher("/");
+        vista.forward(request, response);
+        //processRequest(request, response);
     }
 
-    /**
-     * Handles the HTTP <code>POST</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
+        String action = request.getParameter("action"), item = request.getParameter("item");
+        String path = request.getParameter("path"), controller = "ITSupport";
+        //processRequest(request, response);
+        DaoUser daoUser = new DaoUser();
+        DaoPermission daoPermission = new DaoPermission();
+        DaoRole daoRole = new DaoRole();
+        Permission permission;
+        User user;
+        Role role;
+        
+        switch(item){
+            // CRUD for Users
+            case "user" -> {
+                if (action.equals("create")) {
+                    user = new User();
+                    user.setIdRole(Integer.parseInt(request.getParameter("role")));
+                    user.setName(request.getParameter("username"));
+                    user.setEmail(request.getParameter("email"));
+                    user.setPhone(request.getParameter("phone"));
+                    user.setPassword(request.getParameter("password"));
+                    daoUser.createUser(user);
+                }
+                if (action.equals("update")) {
+                    user = new User();
+                    user.setIdUser(Integer.parseInt(request.getParameter("id")));
+                    user.setIdRole(Integer.parseInt(request.getParameter("role")));
+                    user.setName(request.getParameter("username"));
+                    user.setEmail(request.getParameter("email"));
+                    user.setPhone(request.getParameter("phone"));
+                    user.setPassword(request.getParameter("password"));
+                    daoUser.updateUser(user);
+                }
+                if (action.equals("delete")) {
+                    user = new User();
+                    user.setIdUser(Integer.parseInt(request.getParameter("id")));
+                    daoUser.deleteUser(user);
+                }
+                path = "Home/ITSupport/Users.jsp";
+                controller = "ITSupport";
+                request.setAttribute("lstUser", daoUser.listUser());
+                request.setAttribute("lstRole", daoRole.listRole());
+            }
+            // CRUD for Roles
+            case "role" -> {
+                if (action.equals("create")) {
+                    role = new Role();
+                    role.setName(request.getParameter(""));
+                    role.setDescription(request.getParameter(""));
+                    daoRole.createRole(role);
+                }
+                if (action.equals("update")) {
+                    role = new Role();
+                    role.setIdRole(Integer.parseInt(request.getParameter("")));
+                    role.setName(request.getParameter(""));
+                    role.setDescription(request.getParameter(""));
+                    daoRole.updateRole(role);
+                }
+                if (action.equals("delete")) {
+                    role = new Role();
+                    role.setIdRole(Integer.parseInt(request.getParameter("")));
+                    daoRole.deleteRole(role);
+                }
+                path = "Home/ITSupport/Roles.jsp";
+                controller = "ITSupport";
+                request.setAttribute("lstRole", daoRole.listRole());
+            }
+            // CRUD for Permissions
+            case "permission" -> {
+                if (action.equals("create")) {
+                    permission = new Permission();
+                    permission.setName(request.getParameter(""));
+                    permission.setDirectory(request.getParameter(""));
+                    permission.setAction(request.getParameter(""));
+                    daoPermission.createPermission(permission);
+                }
+                if (action.equals("update")) {
+                    permission = new Permission();
+                    permission.setIdPermission(Integer.parseInt(request.getParameter("")));
+                    permission.setName(request.getParameter(""));
+                    permission.setDirectory(request.getParameter(""));
+                    permission.setAction(request.getParameter(""));
+                    daoPermission.updatePermission(permission);
+                }
+                if (action.equals("delete")) {
+                    permission = new Permission();
+                    permission.setIdPermission(Integer.parseInt(request.getParameter("")));
+                    daoPermission.deletePermission(permission);
+                }
+                path = "Home/ITSupport/Permissions.jsp";
+                controller = "ITSupport";
+                request.setAttribute("lstPermission", daoPermission.listPermission());
+            }
+            // CRUD for Permission & Role Manager
+            case "prm" -> {
+                if (action.equals("create")) {
+                }
+                if (action.equals("delete")) {
+                }
+                path = "Home/ITSupport/PermissionRoles.jsp";
+                controller = "ITSupport";
+                request.setAttribute("lstCustomer", daoPermission.listPermission());
+                request.setAttribute("lstCustomer", daoRole.listRole());
+            }
+        }
+        request.setAttribute("path", path);
+        request.setAttribute("item", item);
+        request.setAttribute("controller", controller);
+        //Get the RBAC in the controller
+        //request.setAttribute("user", user);
+        //request.setAttribute("role", path);
+        RequestDispatcher vista = request.getRequestDispatcher(path);
+        vista.forward(request, response);
     }
 
-    /**
-     * Returns a short description of the servlet.
-     *
-     * @return a String containing servlet description
-     */
     @Override
     public String getServletInfo() {
         return "Short description";

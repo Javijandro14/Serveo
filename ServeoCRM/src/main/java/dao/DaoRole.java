@@ -42,19 +42,19 @@ public class DaoRole{
     }
 
     
-    public List<Role> lstRole() {
-        List<Role> listRole = new ArrayList<>();
+    public List<Role> listRole() {
+        List<Role> lstRole = new ArrayList<>();
         try {
             con.open();
-            rs = con.executeQuery("SELECT S.IDSTATUS, S.NAME, S.TYPE, S.MODDATE, S.CREATEDATE FROM STATUS S");
+            rs = con.executeQuery("SELECT \"ROLE_ID\", \"NAME\", \"DESCRIPTION\", \"CREATE_DATE\", \"MOD_DATE\" FROM public.\"TBL_ROLES\"");
             while (rs.next()) {
                 role = new Role();
-                role.setIdRole(rs.getInt(""));
-                role.setName(rs.getString(""));
-                role.setDescription(rs.getString(""));
-                role.setCreateDate(rs.getString(""));
-                role.setModDate(rs.getString(""));
-                listRole.add(role);
+                role.setIdRole(rs.getInt("ROLE_ID"));
+                role.setName(rs.getString("NAME"));
+                role.setDescription(rs.getString("DESCRIPTION"));
+                role.setCreateDate(rs.getString("CREATE_DATE"));
+                role.setModDate(rs.getString("MOD_DATE"));
+                lstRole.add(role);
             }
             con.close();
         } catch (ClassNotFoundException ex) {
@@ -62,7 +62,7 @@ public class DaoRole{
         } catch (Exception ex) {
             Logger.getLogger(DaoRole.class.getName()).log(Level.SEVERE, null, ex);
         }
-        return listRole;
+        return lstRole;
     }
 
     
